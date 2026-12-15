@@ -1,8 +1,4 @@
 
-/* ===================================
-   SHIFNA - PORTFOLIO JAVASCRIPT
-=================================== */
-
 // MOBILE NAVIGATION
 
 const menuToggle = document.getElementById("menu-toggle");
@@ -24,7 +20,7 @@ menuToggle.addEventListener("click", () => {
 });
 
 
-// CLOSE MOBILE MENU
+// CLOSE MENU AFTER CLICKING A LINK
 
 navItems.forEach(link => {
 
@@ -34,105 +30,109 @@ navItems.forEach(link => {
 
         menuToggle.setAttribute("aria-expanded", "false");
 
+        menuToggle.setAttribute("aria-label", "Open navigation");
+
     });
 
 });
 
 
-// COPYRIGHT YEAR
+// AUTOMATIC COPYRIGHT YEAR
 
 document.getElementById("year").textContent =
     new Date().getFullYear();
 
 
-// SCROLL REVEAL ANIMATIONS
+// SCROLL REVEAL ANIMATION
 
 const revealElements = document.querySelectorAll(
     ".section-heading, .about-main, .info-card, " +
-    ".skill-card, .project-card, .education-card, " +
-    ".journey-card, .contact-card"
+    ".skill-card, .project-card, .education-card, .contact-card"
 );
 
-revealElements.forEach(element => {
+const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
 
-    element.classList.add("reveal");
+if (!prefersReducedMotion && "IntersectionObserver" in window) {
 
-});
+    revealElements.forEach(element => {
+        element.classList.add("reveal");
+    });
+
+    const revealObserver = new IntersectionObserver(
+
+        (entries, observer) => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.classList.add("visible");
+
+                    observer.unobserve(entry.target);
+
+                }
+
+            });
+
+        },
+
+        {
+            threshold: 0.12
+        }
+
+    );
+
+    revealElements.forEach(element => {
+        revealObserver.observe(element);
+    });
+
+}
 
 
-const revealObserver = new IntersectionObserver(
-
-    (entries, observer) => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
-                observer.unobserve(entry.target);
-
-            }
-
-        });
-
-    },
-
-    {
-        threshold: 0.12
-    }
-
-);
-
-
-revealElements.forEach(element => {
-
-    revealObserver.observe(element);
-
-});
-
-
-// ACTIVE NAVIGATION
+// ACTIVE NAVIGATION LINK
 
 const sections = document.querySelectorAll("main section[id]");
 
-const sectionObserver = new IntersectionObserver(
+if ("IntersectionObserver" in window) {
 
-    entries => {
+    const sectionObserver = new IntersectionObserver(
 
-        entries.forEach(entry => {
+        entries => {
 
-            if (entry.isIntersecting) {
+            entries.forEach(entry => {
 
-                const currentSection = entry.target.id;
+                if (entry.isIntersecting) {
 
-                navItems.forEach(link => {
+                    const currentSection = entry.target.id;
 
-                    const isActive =
-                        link.getAttribute("href") === "#" + currentSection;
+                    navItems.forEach(link => {
 
-                    link.classList.toggle("active", isActive);
+                        const isActive =
+                            link.getAttribute("href") === "#" + currentSection;
 
-                });
+                        link.classList.toggle("active", isActive);
 
-            }
+                    });
 
-        });
+                }
 
-    },
+            });
 
-    {
-        rootMargin: "-30% 0px -60% 0px"
-    }
+        },
 
-);
+        {
+            rootMargin: "-30% 0px -60% 0px"
+        }
 
+    );
 
-sections.forEach(section => {
+    sections.forEach(section => {
+        sectionObserver.observe(section);
+    });
 
-    sectionObserver.observe(section);
-
-});
+}
 
 
 // CONSOLE MESSAGE
